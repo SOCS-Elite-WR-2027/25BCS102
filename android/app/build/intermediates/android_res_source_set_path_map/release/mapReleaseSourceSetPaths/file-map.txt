@@ -1,0 +1,7 @@
+com.example.thiruvizha.app-pngs-0 D:\Desktop\sample-test\android\app\build\generated\res\pngs\release
+com.example.thiruvizha.app-updated_navigation_xml-1 D:\Desktop\sample-test\android\app\build\generated\updated_navigation_xml\release
+com.example.thiruvizha.app-packageReleaseResources-2 D:\Desktop\sample-test\android\app\build\intermediates\incremental\release\packageReleaseResources\merged.dir
+com.example.thiruvizha.app-packageReleaseResources-3 D:\Desktop\sample-test\android\app\build\intermediates\incremental\release\packageReleaseResources\stripped.dir
+com.example.thiruvizha.app-release-4 D:\Desktop\sample-test\android\app\build\intermediates\merged_res\release\mergeReleaseResources
+com.example.thiruvizha.app-main-5 D:\Desktop\sample-test\android\app\src\main\res
+com.example.thiruvizha.app-release-6 D:\Desktop\sample-test\android\app\src\release\res

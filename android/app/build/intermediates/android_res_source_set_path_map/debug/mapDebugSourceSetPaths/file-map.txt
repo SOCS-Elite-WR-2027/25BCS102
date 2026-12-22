@@ -1,0 +1,7 @@
+com.example.thiruvizha.app-pngs-0 D:\Desktop\sample-test\android\app\build\generated\res\pngs\debug
+com.example.thiruvizha.app-updated_navigation_xml-1 D:\Desktop\sample-test\android\app\build\generated\updated_navigation_xml\debug
+com.example.thiruvizha.app-packageDebugResources-2 D:\Desktop\sample-test\android\app\build\intermediates\incremental\debug\packageDebugResources\merged.dir
+com.example.thiruvizha.app-packageDebugResources-3 D:\Desktop\sample-test\android\app\build\intermediates\incremental\debug\packageDebugResources\stripped.dir
+com.example.thiruvizha.app-debug-4 D:\Desktop\sample-test\android\app\build\intermediates\merged_res\debug\mergeDebugResources
+com.example.thiruvizha.app-debug-5 D:\Desktop\sample-test\android\app\src\debug\res
+com.example.thiruvizha.app-main-6 D:\Desktop\sample-test\android\app\src\main\res
