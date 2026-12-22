@@ -42,3 +42,5 @@ npx serve .
 - `android/` — native Android project (Java, Android SDK)
 - `apk/` — ready-to-install APK files
 - `index.html` / `styles.css` / `app.js` — browser version
+# 25BCS102
+Student repository - Shahana S - 25BCS102
