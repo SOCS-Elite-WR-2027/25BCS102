@@ -1,0 +1,632 @@
+import '../models/models.dart';
+
+/// Generates smart starter checklists for any new festival or function.
+List<TaskItem> buildStarterTasks({
+  required String eventId,
+  required EventType type,
+  required DateTime eventDate,
+  required String Function() nextId,
+}) {
+  final templates = switch (type) {
+    EventType.pongal => [
+        ('Deep clean kitchen & pooja room', TaskCategory.houseCleaning, TaskPriority.high, -5),
+        ('Buy sugarcane, turmeric & brass pot', TaskCategory.shopping, TaskPriority.high, -3),
+        ('Draw festive kolam & hang mango thoranam', TaskCategory.decorations, TaskPriority.medium, -1),
+        ('Prepare Sakkarai Pongal & Ven Pongal', TaskCategory.sweetsAndFood, TaskPriority.high, 0),
+        ('Confirm family lunch seating & banana leaves', TaskCategory.guestArrangements, TaskPriority.medium, -1),
+        ('Arrange Surya Bhagavan pooja plate', TaskCategory.traditionalRituals, TaskPriority.high, 0),
+        ('Boil milk pot outdoors at auspicious time', TaskCategory.eventDayPreps, TaskPriority.high, 0),
+      ],
+    EventType.diwali => [
+        ('Clean living room, lamps & brassware', TaskCategory.houseCleaning, TaskPriority.high, -7),
+        ('Buy new clothes, diyas & gift boxes', TaskCategory.shopping, TaskPriority.high, -5),
+        ('Hang fairy lights & marigold garlands', TaskCategory.decorations, TaskPriority.medium, -1),
+        ('Make Murukku, Laddu & Mysore Pak', TaskCategory.sweetsAndFood, TaskPriority.high, -2),
+        ('Pack sweets boxes for neighbours & relatives', TaskCategory.guestArrangements, TaskPriority.medium, -1),
+        ('Prepare oil bath (Ganga Snanam) & pooja tray', TaskCategory.traditionalRituals, TaskPriority.high, 0),
+        ('Light clay diyas across entrance at dusk', TaskCategory.eventDayPreps, TaskPriority.high, 0),
+      ],
+    EventType.tamilNewYear => [
+        ('Wash front courtyard & wipe wooden doors', TaskCategory.houseCleaning, TaskPriority.high, -2),
+        ('Buy mango, neem flowers & fresh fruits', TaskCategory.shopping, TaskPriority.high, -1),
+        ('Set up festive flower toranam & lamp', TaskCategory.decorations, TaskPriority.medium, -1),
+        ('Cook Mango Pachadi, Vadai & Payasam', TaskCategory.sweetsAndFood, TaskPriority.high, 0),
+        ('Invite elders & relatives for lunch', TaskCategory.guestArrangements, TaskPriority.medium, -3),
+        ('Prepare Kani tray (mirror, coins, fruits)', TaskCategory.traditionalRituals, TaskPriority.high, -1),
+        ('Morning panchangam reading & blessings', TaskCategory.eventDayPreps, TaskPriority.high, 0),
+      ],
+    EventType.housewarming => [
+        ('Final dust & wash of all new rooms', TaskCategory.houseCleaning, TaskPriority.high, -4),
+        ('Buy milk vessel, camphor & return gifts', TaskCategory.shopping, TaskPriority.high, -3),
+        ('Install mango leaf & marigold door garlands', TaskCategory.decorations, TaskPriority.high, -1),
+        ('Confirm catering & breakfast menu', TaskCategory.sweetsAndFood, TaskPriority.high, -2),
+        ('Arrange chairs, water & parking guidance', TaskCategory.guestArrangements, TaskPriority.medium, -1),
+        ('Coordinate priest & homam samagri items', TaskCategory.traditionalRituals, TaskPriority.high, -5),
+        ('Boil milk in new kitchen at muhurtham', TaskCategory.eventDayPreps, TaskPriority.high, 0),
+      ],
+    EventType.wedding => [
+        ('Clean family home for pre-wedding rituals', TaskCategory.houseCleaning, TaskPriority.high, -7),
+        ('Finalize silk sarees, jewellery & gifts', TaskCategory.shopping, TaskPriority.high, -10),
+        ('Approve mandapam floral stage design', TaskCategory.decorations, TaskPriority.high, -5),
+        ('Confirm sadhya/feast menu & sweet stalls', TaskCategory.sweetsAndFood, TaskPriority.high, -4),
+        ('Arrange hotel rooms & guest transport', TaskCategory.guestArrangements, TaskPriority.high, -6),
+        ('Verify thaali, garland & muhurtham checklist', TaskCategory.traditionalRituals, TaskPriority.high, -2),
+        ('Coordinate photography & stage welcome team', TaskCategory.eventDayPreps, TaskPriority.high, 0),
+      ],
+    EventType.babyShower => [
+        ('Tidy living hall for Valaikappu seating', TaskCategory.houseCleaning, TaskPriority.medium, -3),
+        ('Buy glass bangles, flowers & return gifts', TaskCategory.shopping, TaskPriority.high, -4),
+        ('Decorate swing/chair with jasmine & silk', TaskCategory.decorations, TaskPriority.high, -1),
+        ('Prepare variety rice (5/7 types) & payasam', TaskCategory.sweetsAndFood, TaskPriority.high, 0),
+        ('Seat elders comfortably & prepare gift bags', TaskCategory.guestArrangements, TaskPriority.medium, -1),
+        ('Arrange turmeric, kumkum & sandal paste', TaskCategory.traditionalRituals, TaskPriority.high, -1),
+        ('Play traditional music & welcome guests', TaskCategory.eventDayPreps, TaskPriority.medium, 0),
+      ],
+    EventType.birthday => [
+        ('Declutter hall & clean dining table', TaskCategory.houseCleaning, TaskPriority.medium, -2),
+        ('Order birthday cake & party return favours', TaskCategory.shopping, TaskPriority.high, -3),
+        ('Set up balloons, banner & photo backdrop', TaskCategory.decorations, TaskPriority.medium, -1),
+        ('Prepare snacks, starters & dinner menu', TaskCategory.sweetsAndFood, TaskPriority.high, -1),
+        ('Send invites & confirm kid-friendly seating', TaskCategory.guestArrangements, TaskPriority.medium, -4),
+        ('Morning temple archana & elder blessings', TaskCategory.traditionalRituals, TaskPriority.low, 0),
+        ('Test speaker playlist & cake-cutting setup', TaskCategory.eventDayPreps, TaskPriority.medium, 0),
+      ],
+    EventType.familyFunction => [
+        ('Clean guest rooms & verandah area', TaskCategory.houseCleaning, TaskPriority.medium, -3),
+        ('Buy fresh produce, flowers & disposables', TaskCategory.shopping, TaskPriority.high, -2),
+        ('Arrange brass lamps & entrance kolam', TaskCategory.decorations, TaskPriority.medium, -1),
+        ('Finalize lunch & evening tiffin menu', TaskCategory.sweetsAndFood, TaskPriority.high, -2),
+        ('Confirm guest arrival times & dietary needs', TaskCategory.guestArrangements, TaskPriority.medium, -3),
+        ('Prepare welcome tilak & lamp lighting tray', TaskCategory.traditionalRituals, TaskPriority.medium, 0),
+        ('Set dining layout & family photo spot', TaskCategory.eventDayPreps, TaskPriority.medium, 0),
+      ],
+  };
+
+  return templates
+      .map(
+        (t) => TaskItem(
+          id: nextId(),
+          eventId: eventId,
+          title: t.$1,
+          category: t.$2,
+          priority: t.$3,
+          dueDate: eventDate.add(Duration(days: t.$4)),
+        ),
+      )
+      .toList();
+}
+
+/// Realistic Indian household starter dataset for immediate exploration.
+HouseholdData buildDemoHouseholdData() {
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+
+  // Events spaced cleanly into the future relative to today so countdowns stay live!
+  final pongalDate = today.add(const Duration(days: 21));
+  final housewarmingDate = today.add(const Duration(days: 48));
+  final tamilNewYearDate = today.add(const Duration(days: 111));
+
+  const mAmma = FamilyMember(
+    id: 'fm-1',
+    name: 'Lakshmi Sundaram',
+    relation: 'Amma',
+    phone: '+91 98401 22310',
+    colorIndex: 0,
+  );
+  const mAppa = FamilyMember(
+    id: 'fm-2',
+    name: 'Sundaram Natarajan',
+    relation: 'Appa',
+    phone: '+91 98401 22311',
+    colorIndex: 1,
+  );
+  const mAkka = FamilyMember(
+    id: 'fm-3',
+    name: 'Priya Karthik',
+    relation: 'Akka',
+    phone: '+91 98402 55890',
+    colorIndex: 2,
+  );
+  const mThambi = FamilyMember(
+    id: 'fm-4',
+    name: 'Arjun Sundaram',
+    relation: 'Thambi',
+    phone: '+91 98405 11902',
+    colorIndex: 3,
+  );
+  const mPatti = FamilyMember(
+    id: 'fm-5',
+    name: 'Meenakshi Patti',
+    relation: 'Patti',
+    phone: '+91 98400 77621',
+    colorIndex: 4,
+  );
+
+  final events = [
+    FestivalEvent(
+      id: 'ev-pongal',
+      name: 'Thai Pongal 2027',
+      type: EventType.pongal,
+      date: pongalDate,
+      time: '06:30 AM',
+      location: 'Family Home Courtyard, Chennai',
+      description:
+          'Traditional four-day harvest celebration with outdoor Surya Pongal boiling, vibrant kolam, sugarcane, and grand family lunch on banana leaves.',
+      budget: 28000,
+    ),
+    FestivalEvent(
+      id: 'ev-house',
+      name: 'New Home Grihapravesam',
+      type: EventType.housewarming,
+      date: housewarmingDate,
+      time: '07:45 AM',
+      location: 'Plot 14, Anna Nagar West',
+      description:
+          'Auspicious housewarming ceremony with Ganapathi homam, milk boiling ritual, priest blessings, and traditional South Indian breakfast feast.',
+      budget: 145000,
+    ),
+    FestivalEvent(
+      id: 'ev-puthandu',
+      name: 'Tamil New Year (Puthandu)',
+      type: EventType.tamilNewYear,
+      date: tamilNewYearDate,
+      time: '08:00 AM',
+      location: 'Family Home, Chennai',
+      description:
+          'Welcoming the Tamil New Year with Kani viewing, mango pachadi feast, temple visit, and elders blessing the younger generation.',
+      budget: 18000,
+    ),
+  ];
+
+  final tasks = [
+    // Pongal tasks across all 7 categories
+    TaskItem(
+      id: 't-1',
+      eventId: 'ev-pongal',
+      title: 'Deep clean kitchen & polish brass vessels',
+      notes: 'Include kuthuvilakku lamps and brass uruli.',
+      category: TaskCategory.houseCleaning,
+      priority: TaskPriority.high,
+      assignedMemberId: 'fm-1',
+      isCompleted: true,
+      dueDate: pongalDate.subtract(const Duration(days: 5)),
+      completedAt: today.subtract(const Duration(days: 1)),
+    ),
+    TaskItem(
+      id: 't-2',
+      eventId: 'ev-pongal',
+      title: 'Buy sugarcane bundles & fresh turmeric',
+      notes: 'Pick straight stalks with fresh green leaves.',
+      category: TaskCategory.shopping,
+      priority: TaskPriority.high,
+      assignedMemberId: 'fm-2',
+      dueDate: pongalDate.subtract(const Duration(days: 2)),
+    ),
+    TaskItem(
+      id: 't-3',
+      eventId: 'ev-pongal',
+      title: 'Design sunrise kolam & mango leaf thoranam',
+      notes: 'Use rice flour and natural kaavi border.',
+      category: TaskCategory.decorations,
+      priority: TaskPriority.medium,
+      assignedMemberId: 'fm-3',
+      isCompleted: true,
+      dueDate: pongalDate.subtract(const Duration(days: 1)),
+      completedAt: today.subtract(const Duration(hours: 6)),
+    ),
+    TaskItem(
+      id: 't-4',
+      eventId: 'ev-pongal',
+      title: 'Prepare Sakkarai Pongal & Ellu Kozhukattai',
+      notes: 'Roast cashews and cardamom in pure cow ghee.',
+      category: TaskCategory.sweetsAndFood,
+      priority: TaskPriority.high,
+      assignedMemberId: 'fm-1',
+      dueDate: pongalDate,
+    ),
+    TaskItem(
+      id: 't-5',
+      eventId: 'ev-pongal',
+      title: 'Confirm relatives coming for afternoon feast',
+      category: TaskCategory.guestArrangements,
+      priority: TaskPriority.medium,
+      assignedMemberId: 'fm-4',
+      isCompleted: true,
+      dueDate: pongalDate.subtract(const Duration(days: 4)),
+      completedAt: today.subtract(const Duration(days: 2)),
+    ),
+    TaskItem(
+      id: 't-6',
+      eventId: 'ev-pongal',
+      title: 'Prepare Surya Bhagavan pooja plate & kalasam',
+      category: TaskCategory.traditionalRituals,
+      priority: TaskPriority.high,
+      assignedMemberId: 'fm-5',
+      dueDate: pongalDate.subtract(const Duration(days: 1)),
+    ),
+    TaskItem(
+      id: 't-7',
+      eventId: 'ev-pongal',
+      title: 'Set up clay pot & firewood stove in courtyard',
+      category: TaskCategory.eventDayPreps,
+      priority: TaskPriority.high,
+      assignedMemberId: 'fm-2',
+      dueDate: pongalDate,
+    ),
+    TaskItem(
+      id: 't-8',
+      eventId: 'ev-pongal',
+      title: 'Arrange traditional silk sarees & veshti outfits',
+      category: TaskCategory.shopping,
+      priority: TaskPriority.medium,
+      assignedMemberId: 'fm-3',
+      dueDate: pongalDate.subtract(const Duration(days: 6)),
+    ),
+
+    // Housewarming tasks
+    TaskItem(
+      id: 't-9',
+      eventId: 'ev-house',
+      title: 'Book priest & finalize Ganapathi homam timing',
+      category: TaskCategory.traditionalRituals,
+      priority: TaskPriority.high,
+      assignedMemberId: 'fm-2',
+      isCompleted: true,
+      dueDate: housewarmingDate.subtract(const Duration(days: 20)),
+      completedAt: today.subtract(const Duration(days: 3)),
+    ),
+    TaskItem(
+      id: 't-10',
+      eventId: 'ev-house',
+      title: 'Order jasmine & marigold floral doorway arches',
+      category: TaskCategory.decorations,
+      priority: TaskPriority.high,
+      assignedMemberId: 'fm-3',
+      dueDate: housewarmingDate.subtract(const Duration(days: 5)),
+    ),
+    TaskItem(
+      id: 't-11',
+      eventId: 'ev-house',
+      title: 'Confirm catering for 80 guests breakfast',
+      category: TaskCategory.sweetsAndFood,
+      priority: TaskPriority.high,
+      assignedMemberId: 'fm-1',
+      dueDate: housewarmingDate.subtract(const Duration(days: 10)),
+    ),
+    TaskItem(
+      id: 't-12',
+      eventId: 'ev-house',
+      title: 'Schedule final deep cleaning & floor polishing',
+      category: TaskCategory.houseCleaning,
+      priority: TaskPriority.high,
+      assignedMemberId: 'fm-4',
+      dueDate: housewarmingDate.subtract(const Duration(days: 4)),
+    ),
+    TaskItem(
+      id: 't-13',
+      eventId: 'ev-house',
+      title: 'Pack brass diyas as thamboolam return gifts',
+      category: TaskCategory.guestArrangements,
+      priority: TaskPriority.medium,
+      assignedMemberId: 'fm-5',
+      dueDate: housewarmingDate.subtract(const Duration(days: 3)),
+    ),
+
+    // Tamil New Year tasks
+    TaskItem(
+      id: 't-14',
+      eventId: 'ev-puthandu',
+      title: 'Prepare auspicious Kani viewing tray',
+      category: TaskCategory.traditionalRituals,
+      priority: TaskPriority.high,
+      assignedMemberId: 'fm-5',
+      dueDate: tamilNewYearDate.subtract(const Duration(days: 1)),
+    ),
+    TaskItem(
+      id: 't-15',
+      eventId: 'ev-puthandu',
+      title: 'Cook Mango Pachadi & Paruppu Payasam',
+      category: TaskCategory.sweetsAndFood,
+      priority: TaskPriority.medium,
+      assignedMemberId: 'fm-1',
+      dueDate: tamilNewYearDate,
+    ),
+  ];
+
+  final shoppingItems = [
+    const ShoppingItem(
+      id: 's-1',
+      eventId: 'ev-pongal',
+      name: 'Raw Ponni Rice (New Harvest)',
+      quantity: '5 kg',
+      estimatedPrice: 480,
+      category: ShoppingCategory.groceries,
+      isPurchased: true,
+    ),
+    const ShoppingItem(
+      id: 's-2',
+      eventId: 'ev-pongal',
+      name: 'Organic Jaggery (Vellam)',
+      quantity: '2 kg',
+      estimatedPrice: 320,
+      category: ShoppingCategory.groceries,
+      isPurchased: true,
+    ),
+    const ShoppingItem(
+      id: 's-3',
+      eventId: 'ev-pongal',
+      name: 'Fresh Sugarcane Bundles',
+      quantity: '6 stalks',
+      estimatedPrice: 450,
+      category: ShoppingCategory.essentials,
+    ),
+    const ShoppingItem(
+      id: 's-4',
+      eventId: 'ev-pongal',
+      name: 'Marigold & Mango Leaf Thoranam',
+      quantity: '8 strings',
+      estimatedPrice: 900,
+      category: ShoppingCategory.decorations,
+    ),
+    const ShoppingItem(
+      id: 's-5',
+      eventId: 'ev-pongal',
+      name: 'Kanchipuram Silk Saree (Amma)',
+      quantity: '1 piece',
+      estimatedPrice: 9500,
+      category: ShoppingCategory.clothing,
+      isPurchased: true,
+    ),
+    const ShoppingItem(
+      id: 's-6',
+      eventId: 'ev-pongal',
+      name: 'Traditional Veshti & Angavastram',
+      quantity: '2 sets',
+      estimatedPrice: 2400,
+      category: ShoppingCategory.clothing,
+    ),
+    const ShoppingItem(
+      id: 's-7',
+      eventId: 'ev-pongal',
+      name: 'Sweets & Dry Fruit Gift Boxes',
+      quantity: '10 boxes',
+      estimatedPrice: 3500,
+      category: ShoppingCategory.gifts,
+    ),
+    const ShoppingItem(
+      id: 's-8',
+      eventId: 'ev-pongal',
+      name: 'Decorated Brass Pongal Pot',
+      quantity: '1 pot',
+      estimatedPrice: 1850,
+      category: ShoppingCategory.essentials,
+    ),
+    const ShoppingItem(
+      id: 's-9',
+      eventId: 'ev-house',
+      name: 'Brass Diya Return Gift Sets',
+      quantity: '60 sets',
+      estimatedPrice: 15000,
+      category: ShoppingCategory.gifts,
+    ),
+    const ShoppingItem(
+      id: 's-10',
+      eventId: 'ev-house',
+      name: 'Homam Samagri & Pure Ghee Pack',
+      quantity: '2 kits',
+      estimatedPrice: 3200,
+      category: ShoppingCategory.essentials,
+      isPurchased: true,
+    ),
+  ];
+
+  final expenses = [
+    ExpenseItem(
+      id: 'ex-1',
+      eventId: 'ev-pongal',
+      title: 'Harvest groceries, ghee & cashews',
+      category: ExpenseCategory.food,
+      estimatedAmount: 4500,
+      actualAmount: 4200,
+      date: today.subtract(const Duration(days: 2)),
+      notes: 'Bought from Mylapore organic store',
+    ),
+    ExpenseItem(
+      id: 'ex-2',
+      eventId: 'ev-pongal',
+      title: 'Festive silk clothing shopping',
+      category: ExpenseCategory.shopping,
+      estimatedAmount: 12000,
+      actualAmount: 11400,
+      date: today.subtract(const Duration(days: 4)),
+    ),
+    ExpenseItem(
+      id: 'ex-3',
+      eventId: 'ev-pongal',
+      title: 'Flowers, kolam powders & garlands',
+      category: ExpenseCategory.decorations,
+      estimatedAmount: 2500,
+      actualAmount: 1850,
+      date: today.subtract(const Duration(days: 1)),
+    ),
+    ExpenseItem(
+      id: 'ex-4',
+      eventId: 'ev-pongal',
+      title: 'Gift boxes for relatives & staff',
+      category: ExpenseCategory.gifts,
+      estimatedAmount: 4000,
+      actualAmount: 3200,
+      date: today,
+    ),
+    ExpenseItem(
+      id: 'ex-5',
+      eventId: 'ev-pongal',
+      title: 'Brass pot & pooja essentials',
+      category: ExpenseCategory.other,
+      estimatedAmount: 2500,
+      actualAmount: 2150,
+      date: today,
+    ),
+    ExpenseItem(
+      id: 'ex-6',
+      eventId: 'ev-house',
+      title: 'Catering advance payment',
+      category: ExpenseCategory.food,
+      estimatedAmount: 45000,
+      actualAmount: 25000,
+      date: today.subtract(const Duration(days: 5)),
+      notes: 'Balance due 2 days before function',
+    ),
+    ExpenseItem(
+      id: 'ex-7',
+      eventId: 'ev-house',
+      title: 'Floral stage & doorway arches advance',
+      category: ExpenseCategory.decorations,
+      estimatedAmount: 22000,
+      actualAmount: 10000,
+      date: today.subtract(const Duration(days: 3)),
+    ),
+    ExpenseItem(
+      id: 'ex-8',
+      eventId: 'ev-house',
+      title: 'Priest dakshina & homam items',
+      category: ExpenseCategory.other,
+      estimatedAmount: 18000,
+      actualAmount: 15000,
+      date: today.subtract(const Duration(days: 2)),
+    ),
+    ExpenseItem(
+      id: 'ex-9',
+      eventId: 'ev-house',
+      title: 'Thamboolam brass return gifts',
+      category: ExpenseCategory.gifts,
+      estimatedAmount: 20000,
+      actualAmount: 16500,
+      date: today.subtract(const Duration(days: 1)),
+    ),
+    ExpenseItem(
+      id: 'ex-10',
+      eventId: 'ev-house',
+      title: 'Family festive attire',
+      category: ExpenseCategory.shopping,
+      estimatedAmount: 30000,
+      actualAmount: 28000,
+      date: today,
+    ),
+  ];
+
+  final guests = [
+    const GuestItem(
+      id: 'g-1',
+      eventId: 'ev-pongal',
+      name: 'Ramesh & Kavitha Family',
+      phone: '+91 98409 11223',
+      email: 'ramesh.k@example.com',
+      headcount: 4,
+      status: RsvpStatus.confirmed,
+      arrangements: 'Vegetarian leaf meal; arriving 9:30 AM',
+    ),
+    const GuestItem(
+      id: 'g-2',
+      eventId: 'ev-pongal',
+      name: 'Senthil Uncle & Aunt',
+      phone: '+91 94440 88210',
+      headcount: 2,
+      status: RsvpStatus.confirmed,
+      arrangements: 'Need chair seating near dining area',
+    ),
+    const GuestItem(
+      id: 'g-3',
+      eventId: 'ev-pongal',
+      name: 'Divya & Vignesh',
+      phone: '+91 98841 77412',
+      headcount: 3,
+      status: RsvpStatus.invited,
+      arrangements: 'Mild spice meal for toddler',
+    ),
+    const GuestItem(
+      id: 'g-4',
+      eventId: 'ev-pongal',
+      name: 'Balaji Cousins (Coimbatore)',
+      phone: '+91 94432 66109',
+      headcount: 5,
+      status: RsvpStatus.pending,
+      arrangements: 'Overnight guest room if travelling early',
+    ),
+    const GuestItem(
+      id: 'g-5',
+      eventId: 'ev-house',
+      name: 'Dr. Anand & Family',
+      phone: '+91 98403 99881',
+      headcount: 4,
+      status: RsvpStatus.confirmed,
+      arrangements: 'VIP parking slot near entrance',
+    ),
+    const GuestItem(
+      id: 'g-6',
+      eventId: 'ev-house',
+      name: 'Madurai Maternal Relatives',
+      phone: '+91 94421 33445',
+      headcount: 8,
+      status: RsvpStatus.confirmed,
+      arrangements: 'Airport pickup & 2 guest suites arranged',
+    ),
+    const GuestItem(
+      id: 'g-7',
+      eventId: 'ev-house',
+      name: 'Office Team (Karthik)',
+      phone: '+91 99401 55421',
+      headcount: 6,
+      status: RsvpStatus.invited,
+      arrangements: 'Breakfast batch 9:00 AM',
+    ),
+  ];
+
+  final notifications = [
+    AppNotification(
+      id: 'n-1',
+      title: 'Task Completed by Priya Karthik',
+      body: '“Design sunrise kolam & mango leaf thoranam” for Thai Pongal 2027 is marked complete.',
+      kind: NotificationKind.activity,
+      createdAt: today.subtract(const Duration(hours: 6)),
+      eventId: 'ev-pongal',
+    ),
+    AppNotification(
+      id: 'n-2',
+      title: 'Task Completed by Lakshmi Sundaram',
+      body: '“Deep clean kitchen & polish brass vessels” for Thai Pongal 2027 is complete.',
+      kind: NotificationKind.activity,
+      createdAt: today.subtract(const Duration(days: 1)),
+      isRead: true,
+      eventId: 'ev-pongal',
+    ),
+  ];
+
+  final reminders = [
+    CustomReminder(
+      id: 'r-1',
+      title: 'Call flower vendor for marigold strings',
+      notes: 'Confirm early morning delivery at 5:30 AM.',
+      remindAt: pongalDate.subtract(const Duration(days: 3)),
+      eventId: 'ev-pongal',
+    ),
+    CustomReminder(
+      id: 'r-2',
+      title: 'Collect brass return gift boxes',
+      notes: 'Check polishing & velvet pouch packing.',
+      remindAt: housewarmingDate.subtract(const Duration(days: 7)),
+      eventId: 'ev-house',
+    ),
+  ];
+
+  return HouseholdData(
+    events: events,
+    familyMembers: const [mAmma, mAppa, mAkka, mThambi, mPatti],
+    tasks: tasks,
+    shoppingItems: shoppingItems,
+    expenses: expenses,
+    guests: guests,
+    notifications: notifications,
+    reminders: reminders,
+  );
+}
